@@ -22,6 +22,7 @@ export const SpaceshipCockpit = forwardRef(function SpaceshipCockpit(
     activeScene = 'bvm',
     showSelector = false,
     flightActive = false,
+    isPortrait = false,
     onSelectDestination,
   },
   forwardedRef
@@ -111,10 +112,12 @@ export const SpaceshipCockpit = forwardRef(function SpaceshipCockpit(
       radarRef.current.rotation.z = t * (flightActive ? 2.6 : 0.75);
     }
     if (holoLeftRef.current) {
-      holoLeftRef.current.position.y = 1.46 + Math.sin(t * 1.9) * 0.025;
+      const baseY = isPortrait ? 1.72 : 1.46;
+      holoLeftRef.current.position.y = baseY + Math.sin(t * 1.9) * 0.02;
     }
     if (holoRightRef.current) {
-      holoRightRef.current.position.y = 1.46 + Math.sin(t * 1.9 + 1.2) * 0.025;
+      const baseY = isPortrait ? 1.24 : 1.46;
+      holoRightRef.current.position.y = baseY + Math.sin(t * 1.9 + 1.2) * 0.02;
     }
   });
 
@@ -264,17 +267,19 @@ export const SpaceshipCockpit = forwardRef(function SpaceshipCockpit(
       {showSelector && availableDestinations.length > 0 && (
         <>
           {availableDestinations.map((ev, idx) => {
-            const xOffset = idx === 0 ? -0.82 : 0.82;
-            const yaw = idx === 0 ? 0.16 : -0.16;
+            const xOffset = isPortrait ? 0 : idx === 0 ? -0.82 : 0.82;
+            const yOffset = isPortrait ? (idx === 0 ? 1.72 : 1.24) : 1.46;
+            const yaw = isPortrait ? 0 : idx === 0 ? 0.16 : -0.16;
+            const cardScale = isPortrait ? 0.115 : 0.14;
             const ref = idx === 0 ? holoLeftRef : holoRightRef;
             return (
               <group
                 key={ev.id}
                 ref={ref}
-                position={[xOffset, 1.46, -1.72]}
+                position={[xOffset, yOffset, -1.72]}
                 rotation={[0, yaw, 0]}
               >
-                <Html transform scale={0.14} center zIndexRange={[50, 0]}>
+                <Html transform scale={cardScale} center zIndexRange={[50, 0]}>
                   <button
                     type="button"
                     className="cockpit-holo-float-card"

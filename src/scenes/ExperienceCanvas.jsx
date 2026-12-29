@@ -63,12 +63,13 @@ function SceneDirector({
   const [cockpitRotY, setCockpitRotY] = useState(0);
 
   const isMobile = size.width < 768;
+  const isPortrait = size.width < size.height;
   const sceneCfg = SCENE_CONFIGS[activeScene] || SCENE_CONFIGS.bvm;
 
   useEffect(() => {
-    camera.fov = isMobile ? 60 : 52;
+    camera.fov = isPortrait ? 64 : isMobile ? 58 : 52;
     camera.updateProjectionMatrix();
-  }, [isMobile, camera]);
+  }, [isMobile, isPortrait, camera]);
 
   // Initial placement on BVM immediately when website loads
   useEffect(() => {
@@ -523,6 +524,7 @@ function SceneDirector({
         activeScene={activeScene}
         showSelector={travelState === TRAVEL_STATES.DESTINATION_SELECTION}
         flightActive={flightActive}
+        isPortrait={isPortrait}
         onSelectDestination={onSelectDestination}
       />
 

@@ -77,8 +77,13 @@ export function KeyboardControls({ inputRef, travelState, nearPadWhileArriving, 
 
   const setTouchKey = (key, val) => (e) => {
     e.preventDefault();
+    e.stopPropagation();
     inputRef.current[key] = val;
   };
+
+  const isTouchDevice =
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth <= 900);
 
   return (
     <>
@@ -102,7 +107,7 @@ export function KeyboardControls({ inputRef, travelState, nearPadWhileArriving, 
             }}
           >
             <Rocket size={18} />
-            <span>SPACESHIP READY – PRESS F</span>
+            <span>{isTouchDevice ? 'TAP TO ENTER SPACESHIP' : 'SPACESHIP READY – PRESS F'}</span>
           </button>
         </div>
       )}
@@ -126,7 +131,9 @@ export function KeyboardControls({ inputRef, travelState, nearPadWhileArriving, 
           className="dpad-btn dpad-up glass-panel"
           onPointerDown={setTouchKey('forward', true)}
           onPointerUp={setTouchKey('forward', false)}
+          onPointerCancel={setTouchKey('forward', false)}
           onPointerLeave={setTouchKey('forward', false)}
+          onContextMenu={(e) => e.preventDefault()}
           aria-label="Move Forward"
         >
           <ArrowUp size={20} />
@@ -137,7 +144,9 @@ export function KeyboardControls({ inputRef, travelState, nearPadWhileArriving, 
             className="dpad-btn glass-panel"
             onPointerDown={setTouchKey('left', true)}
             onPointerUp={setTouchKey('left', false)}
+            onPointerCancel={setTouchKey('left', false)}
             onPointerLeave={setTouchKey('left', false)}
+            onContextMenu={(e) => e.preventDefault()}
             aria-label="Turn Left"
           >
             <ArrowLeft size={20} />
@@ -147,7 +156,9 @@ export function KeyboardControls({ inputRef, travelState, nearPadWhileArriving, 
             className="dpad-btn glass-panel"
             onPointerDown={setTouchKey('backward', true)}
             onPointerUp={setTouchKey('backward', false)}
+            onPointerCancel={setTouchKey('backward', false)}
             onPointerLeave={setTouchKey('backward', false)}
+            onContextMenu={(e) => e.preventDefault()}
             aria-label="Move Backward"
           >
             <ArrowDown size={20} />
@@ -157,7 +168,9 @@ export function KeyboardControls({ inputRef, travelState, nearPadWhileArriving, 
             className="dpad-btn glass-panel"
             onPointerDown={setTouchKey('right', true)}
             onPointerUp={setTouchKey('right', false)}
+            onPointerCancel={setTouchKey('right', false)}
             onPointerLeave={setTouchKey('right', false)}
+            onContextMenu={(e) => e.preventDefault()}
             aria-label="Turn Right"
           >
             <ArrowRight size={20} />
