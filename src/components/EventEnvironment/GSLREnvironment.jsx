@@ -1,83 +1,32 @@
 import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { RealisticHuman } from '../Common/RealisticHuman';
+import { PhotoDisplayBoard } from './PhotoDisplayBoard';
+import { getEventPhotos } from '../../utils/eventGallery';
 
 const SKIN_TONES = ['#e2b49a', '#d29978', '#c0825b', '#ecc4ab'];
 const GS_COLORS = ['#1d4ed8', '#2563eb', '#0284c7', '#334155'];
 const LR_COLORS = ['#be185d', '#db2777', '#9333ea', '#e11d48'];
 
 function AudienceMember({ position, shirtColor, skinTone, scale, styleType, index }) {
-  const ref = useRef();
-  const leftArmRef = useRef();
-  const rightArmRef = useRef();
-
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    if (ref.current) {
-      const jump = styleType === 0 ? Math.max(0, Math.sin(t * 5.0 + index * 0.7)) * 0.14 : Math.sin(t * 2.4 + index) * 0.03;
-      ref.current.position.y = position[1] + jump;
-    }
-    if (leftArmRef.current && rightArmRef.current) {
-      if (styleType === 1) {
-        // Clapping animation
-        const clap = Math.sin(t * 6.5 + index) * 0.25;
-        leftArmRef.current.rotation.z = -0.35 + clap;
-        rightArmRef.current.rotation.z = 0.35 - clap;
-      } else {
-        // Cheering / waving lightstick
-        const wave = Math.sin(t * 4.2 + index * 0.9) * 0.28;
-        rightArmRef.current.rotation.x = -0.6 + wave;
-        leftArmRef.current.rotation.x = -0.15;
-      }
-    }
-  });
-
   return (
-    <group ref={ref} position={position} scale={scale}>
-      {/* Legs */}
-      <mesh position={[-0.08, 0.24, 0]}>
-        <capsuleGeometry args={[0.055, 0.34, 6, 8]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.8} />
-      </mesh>
-      <mesh position={[0.08, 0.24, 0]}>
-        <capsuleGeometry args={[0.055, 0.34, 6, 8]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.8} />
-      </mesh>
-
-      {/* Torso */}
-      <mesh position={[0, 0.72, 0]} castShadow>
-        <capsuleGeometry args={[0.16, 0.44, 6, 10]} />
-        <meshStandardMaterial color={shirtColor} roughness={0.62} />
-      </mesh>
-
-      {/* Head */}
-      <mesh position={[0, 1.22, 0]} castShadow>
-        <sphereGeometry args={[0.125, 10, 10]} />
-        <meshStandardMaterial color={skinTone} roughness={0.7} />
-      </mesh>
-
-      {/* Left Arm */}
-      <group ref={leftArmRef} position={[-0.2, 0.88, 0]}>
-        <mesh position={[0, -0.16, 0]}>
-          <cylinderGeometry args={[0.04, 0.036, 0.34, 8]} />
-          <meshStandardMaterial color={shirtColor} />
-        </mesh>
-      </group>
-
-      {/* Right Arm + Lightstick */}
-      <group ref={rightArmRef} position={[0.2, 0.88, 0]}>
-        <mesh position={[0, -0.16, 0]}>
-          <cylinderGeometry args={[0.04, 0.036, 0.34, 8]} />
-          <meshStandardMaterial color={shirtColor} />
-        </mesh>
-        {styleType !== 1 && (
-          <mesh position={[0, -0.32, 0.12]} rotation={[Math.PI / 3, 0, 0]}>
-            <cylinderGeometry args={[0.018, 0.018, 0.32, 6]} />
-            <meshBasicMaterial color={index % 2 === 0 ? '#38bdf8' : '#ec4899'} />
-          </mesh>
-        )}
-      </group>
-    </group>
+    <RealisticHuman
+      position={position}
+      rotationY={Math.PI}
+      scale={scale}
+      gender={index % 2 === 0 ? 'male' : 'female'}
+      skinTone={skinTone}
+      hairStyle={index}
+      faceSeed={index + 7}
+      topColor={shirtColor}
+      bottomColor="#1e293b"
+      outfitType="casual"
+      mode={styleType === 1 ? 'clap' : 'cheer'}
+      phaseOffset={index * 0.7}
+      propType={styleType === 1 ? 'none' : 'lightstick'}
+      propColor={index % 2 === 0 ? '#38bdf8' : '#ec4899'}
+    />
   );
 }
 
@@ -88,6 +37,7 @@ function AudienceMember({ position, shirtColor, skinTone, scale, styleType, inde
 export function GSLREnvironment() {
   const beamLeftRef = useRef();
   const beamRightRef = useRef();
+  const gslrPhotos = getEventPhotos('gslr');
 
   const mainLedTex = useMemo(() => {
     const c = document.createElement('canvas');
@@ -302,6 +252,18 @@ export function GSLREnvironment() {
           skinTone={person.skinTone}
           scale={person.scale}
           styleType={person.styleType}
+        />
+      ))}
+
+      {/* Authentic GS vs LR Photo Displays (Loaded automatically from src/assets/images/gslr/) */}
+      {gslrPhotos.slice(0, 2).map((url, idx) => (
+        <PhotoDisplayBoard
+          key={idx}
+          imageUrl={url}
+          position={[idx === 0 ? -12.5 : 12.5, 2.2, -3.5]}
+          rotation={[0, idx === 0 ? 0.3 : -0.3, 0]}
+          size={[4.2, 2.5]}
+          accentColor={idx === 0 ? '#38bdf8' : '#ec4899'}
         />
       ))}
     </group>

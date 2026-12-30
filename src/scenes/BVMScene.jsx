@@ -3,8 +3,14 @@ import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { BVMBuilding } from '../components/Campus/BVMBuilding';
 import { CampusFoliage } from '../components/Campus/CampusFoliage';
 import { FountainPlaza } from '../components/Campus/FountainPlaza';
+import { CampusStudents } from '../components/Campus/CampusStudents';
+import { EventPosterWall } from '../components/Campus/EventPosterWall';
+import { CampusScooter } from '../components/Campus/CampusScooter';
+import { PhotoDisplayBoard } from '../components/EventEnvironment/PhotoDisplayBoard';
+import { getEventPhotos } from '../utils/eventGallery';
 
 export const BVMScene = React.memo(function BVMScene() {
+  const photos = getEventPhotos('bvm');
   return (
     <group>
       <color attach="background" args={['#b8dcff']} />
@@ -26,7 +32,7 @@ export const BVMScene = React.memo(function BVMScene() {
         intensity={1.75}
         color="#fffbeb"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-near={1}
         shadow-camera-far={105}
         shadow-camera-left={-35}
@@ -39,6 +45,20 @@ export const BVMScene = React.memo(function BVMScene() {
       <BVMBuilding />
       <CampusFoliage />
       <FountainPlaza position={[0, 0, 8.5]} />
+      <CampusStudents />
+      <EventPosterWall position={[8.6, 0, 14.5]} rotationY={-0.48} />
+      <CampusScooter position={[7.8, 0, 18.8]} rotationY={-0.75} bodyColor="#1e3a8a" />
+      <CampusScooter position={[9.1, 0, 19.6]} rotationY={-0.95} bodyColor="#7f1d1d" />
+
+      {photos.slice(0, 2).map((url, idx) => (
+        <PhotoDisplayBoard
+          key={idx}
+          imageUrl={url}
+          position={[idx === 0 ? -6.2 : 6.2, 1.8, 13.5]}
+          rotation={[0, idx === 0 ? 0.35 : -0.35, 0]}
+          accentColor="#38bdf8"
+        />
+      ))}
     </group>
   );
 });

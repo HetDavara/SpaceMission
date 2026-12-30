@@ -1,11 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, Stars } from '@react-three/drei';
+import { Stars } from '@react-three/drei';
 import * as THREE from 'three';
 import { BVMScene } from './BVMScene';
-import { GarbaScene } from './GarbaScene';
-import { GSLRScene } from './GSLRScene';
 import { HumanoidRobot } from '../components/Robot/HumanoidRobot';
+
+const GarbaScene = React.lazy(() =>
+  import('./GarbaScene').then((m) => ({ default: m.GarbaScene }))
+);
+const GSLRScene = React.lazy(() =>
+  import('./GSLRScene').then((m) => ({ default: m.GSLRScene }))
+);
 import { Spaceship } from '../components/Spaceship/Spaceship';
 import { LandingPadBeacon } from '../components/Spaceship/LandingPadBeacon';
 import { SpaceshipCockpit } from '../components/Spaceship/SpaceshipCockpit';
@@ -70,6 +75,15 @@ function SceneDirector({
     camera.fov = isPortrait ? 64 : isMobile ? 58 : 52;
     camera.updateProjectionMatrix();
   }, [isMobile, isPortrait, camera]);
+
+  // Preload lazy event scenes quietly after startup so travel/landing has zero chunk stall
+  useEffect(() => {
+    const preloadTimer = setTimeout(() => {
+      import('./GarbaScene');
+      import('./GSLRScene');
+    }, 1500);
+    return () => clearTimeout(preloadTimer);
+  }, []);
 
   // Initial placement on BVM immediately when website loads
   useEffect(() => {
@@ -166,13 +180,11 @@ function SceneDirector({
       );
       watchdog = setTimeout(completeDeparture, 4200);
     } else if (travelState === TRAVEL_STATES.BOARDING) {
-      console.log('[BOARDING] F key pressed');
       velocityRef.current = 0;
       if (lastNearArrivingRef.current) {
         lastNearArrivingRef.current = false;
         onNearPadArrivingChange(false);
       }
-      console.log('[BOARDING] Door opening');
       setDoorOpen(true);
       setCockpitActive(true);
       robotAnimRef.current.mode = 'idle';
@@ -183,7 +195,6 @@ function SceneDirector({
 
       // Wait briefly for door/ramp to open, then walk robot smoothly inside
       timer = setTimeout(() => {
-        console.log('[BOARDING] Robot entering');
         robotAnimRef.current.mode = 'boarding';
         robotAnimRef.current.speed = 2.15;
         setRobotTarget([lx + ox * 0.2, 0.28, lz + oz * 0.2]);
@@ -191,12 +202,9 @@ function SceneDirector({
 
       // Safe fallback watchdog so boarding never gets stuck
       watchdog = setTimeout(() => {
-        console.warn('[BOARDING] Watchdog completing boarding transition');
         onTransition(TRAVEL_STATES.INSIDE_SPACESHIP);
       }, 3800);
     } else if (travelState === TRAVEL_STATES.INSIDE_SPACESHIP) {
-      console.log('[BOARDING] Robot positioning');
-      console.log('[BOARDING] Door closing');
       setRobotVisible(false);
       setDoorOpen(false);
       setShipVisible(false);
@@ -209,9 +217,7 @@ function SceneDirector({
       }
       setCockpitRotY(sceneCfg.shipRotY);
 
-      console.log('[BOARDING] Cockpit transition');
       timer = setTimeout(() => {
-        console.log('[BOARDING] Destination selection ready');
         onTransition(TRAVEL_STATES.DESTINATION_SELECTION);
       }, 420);
     } else if (travelState === TRAVEL_STATES.TAKING_OFF) {
@@ -236,6 +242,7 @@ function SceneDirector({
         }
       };
       rafId = requestAnimationFrame(animateRise);
+      watchdog = setTimeout(() => onTransition(TRAVEL_STATES.TRAVELLING), 3000);
     } else if (travelState === TRAVEL_STATES.TRAVELLING) {
       onWarpFlash(true);
       timer = setTimeout(() => {
@@ -280,6 +287,11 @@ function SceneDirector({
         }
       };
       rafId = requestAnimationFrame(animateDescend);
+      watchdog = setTimeout(() => {
+        soundEngine.playLandingThud();
+        soundEngine.stopEngine();
+        onTransition(TRAVEL_STATES.EXITING);
+      }, 3200);
     } else if (travelState === TRAVEL_STATES.EXITING) {
       shipStateRef.current = 'landed';
       setShipVisible(true);
@@ -400,7 +412,6 @@ function SceneDirector({
 
       updateThirdPersonCamera({
         camera,
-        controls: controlsRef.current,
         robotObj: robotRef.current,
         sceneConfig: sceneCfg,
         delta: dt,
@@ -408,8 +419,7 @@ function SceneDirector({
       });
     } else if (
       (travelState === TRAVEL_STATES.BOARDING || travelState === TRAVEL_STATES.EXITING) &&
-      robotRef.current &&
-      controlsRef.current
+      robotRef.current
     ) {
       const rp = robotRef.current.position;
       _lookVec.set(rp.x, rp.y + 1.1, rp.z);
@@ -418,9 +428,8 @@ function SceneDirector({
         3.4,
         sceneCfg.landingPad[2] + 5.5
       );
-      controlsRef.current.target.lerp(_lookVec, dt * 4);
       camera.position.lerp(_camTargetVec, dt * 3);
-      controlsRef.current.update();
+      camera.lookAt(_lookVec);
     } else if (
       travelState === TRAVEL_STATES.INSIDE_SPACESHIP ||
       travelState === TRAVEL_STATES.DESTINATION_SELECTION ||
@@ -489,8 +498,10 @@ function SceneDirector({
   return (
     <>
       {activeScene === 'bvm' && <BVMScene />}
-      {activeScene === 'garba' && <GarbaScene />}
-      {activeScene === 'gslr' && <GSLRScene />}
+      <Suspense fallback={null}>
+        {activeScene === 'garba' && <GarbaScene />}
+        {activeScene === 'gslr' && <GSLRScene />}
+      </Suspense>
 
       <LandingPadBeacon position={sceneCfg.landingPad} />
 
@@ -545,8 +556,6 @@ function SceneDirector({
           ))}
         </>
       )}
-
-      <OrbitControls ref={controlsRef} enabled={false} enableDamping dampingFactor={0.08} />
     </>
   );
 }
@@ -567,9 +576,15 @@ export function ExperienceCanvas({
     <div className="canvas-wrapper">
       <Canvas
         shadows
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 3.2, 23], fov: 52, near: 0.1, far: 250 }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.04,
+          outputColorSpace: THREE.SRGBColorSpace,
+        }}
         onCreated={() => {
           if (onReady) onReady();
         }}

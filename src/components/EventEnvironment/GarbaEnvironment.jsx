@@ -1,6 +1,9 @@
 import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { RealisticHuman } from '../Common/RealisticHuman';
+import { PhotoDisplayBoard } from './PhotoDisplayBoard';
+import { getEventPhotos } from '../../utils/eventGallery';
 
 const OUTFIT_COLORS = ['#e11d48', '#f59e0b', '#10b981', '#2563eb', '#d946ef', '#ea580c', '#0ea5e9'];
 const SKIN_TONES = ['#d99b78', '#c6865c', '#e6b08a', '#b5744a'];
@@ -34,106 +37,32 @@ function GarbaDancer({
   isMale,
   index,
 }) {
-  const groupRef = useRef();
-  const torsoRef = useRef();
-  const leftArmRef = useRef();
-  const rightArmRef = useRef();
+  const orbitRef = useRef();
 
   useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    const angle = angleOffset + t * speed;
-    const x = Math.cos(angle) * radius;
-    const z = Math.sin(angle) * radius;
-
-    if (groupRef.current) {
-      const bounce = Math.abs(Math.sin(t * 4.4 + index * 0.6)) * 0.14;
-      groupRef.current.position.set(x, bounce, z);
-      groupRef.current.rotation.y = -angle + (index % 2 === 0 ? 0.38 : -0.38);
-    }
-
-    if (torsoRef.current) {
-      torsoRef.current.rotation.y = Math.sin(t * 2.2 + index) * 0.22;
-    }
-
-    const clap = Math.sin(t * 4.4 + index * 0.75);
-    if (leftArmRef.current) {
-      leftArmRef.current.rotation.z = 0.5 + clap * 0.42;
-      leftArmRef.current.rotation.x = -0.45 + clap * 0.28;
-    }
-    if (rightArmRef.current) {
-      rightArmRef.current.rotation.z = -0.5 - clap * 0.42;
-      rightArmRef.current.rotation.x = -0.45 - clap * 0.28;
-    }
+    if (!orbitRef.current) return;
+    const angle = angleOffset + state.clock.elapsedTime * speed;
+    orbitRef.current.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+    // Face forward in the direction of ring travel (reverse rings turn +Math.PI)
+    const facingDir = speed >= 0 ? 0 : Math.PI;
+    orbitRef.current.rotation.y = -angle + facingDir + (index % 2 === 0 ? 0.25 : -0.25);
   });
 
   return (
-    <group ref={groupRef} scale={scale}>
-      {/* Legs / Feet */}
-      <mesh position={[-0.1, 0.24, 0]}>
-        <capsuleGeometry args={[0.055, 0.34, 6, 8]} />
-        <meshStandardMaterial color={isMale ? '#f8fafc' : color} roughness={0.75} />
-      </mesh>
-      <mesh position={[0.1, 0.24, 0]}>
-        <capsuleGeometry args={[0.055, 0.34, 6, 8]} />
-        <meshStandardMaterial color={isMale ? '#f8fafc' : color} roughness={0.75} />
-      </mesh>
-
-      {/* Chaniya Choli Skirt OR Kediyu Tunic */}
-      <mesh position={[0, isMale ? 0.72 : 0.58, 0]} castShadow>
-        <coneGeometry args={[isMale ? 0.27 : 0.38, isMale ? 0.65 : 0.96, 14]} />
-        <meshStandardMaterial color={color} roughness={0.58} />
-      </mesh>
-
-      {/* Upper Torso + Arms */}
-      <group ref={torsoRef} position={[0, 1.05, 0]}>
-        <mesh position={[0, 0.14, 0]} castShadow>
-          <cylinderGeometry args={[0.155, 0.185, 0.42, 12]} />
-          <meshStandardMaterial color={isMale ? color : '#fef3c7'} roughness={0.62} />
-        </mesh>
-        {/* Dupatta / Sash Accent */}
-        <mesh position={[0.06, 0.16, 0.14]} rotation={[0, 0, -0.45]}>
-          <boxGeometry args={[0.08, 0.45, 0.04]} />
-          <meshStandardMaterial color="#fbbf24" roughness={0.5} />
-        </mesh>
-
-        {/* Head */}
-        <mesh position={[0, 0.48, 0]} castShadow>
-          <sphereGeometry args={[0.135, 12, 12]} />
-          <meshStandardMaterial color={skinTone} roughness={0.7} />
-        </mesh>
-
-        {/* Traditional Paghdi / Turban for some male dancers */}
-        {isMale && index % 3 === 0 && (
-          <mesh position={[0, 0.58, 0]} rotation={[0.1, 0, 0]}>
-            <torusGeometry args={[0.11, 0.045, 8, 16]} rotation={[Math.PI / 2, 0, 0]} />
-            <meshStandardMaterial color="#f59e0b" roughness={0.55} />
-          </mesh>
-        )}
-
-        {/* Left Arm + Dandiya Stick */}
-        <group ref={leftArmRef} position={[-0.21, 0.25, 0]}>
-          <mesh position={[0, -0.16, 0.07]}>
-            <cylinderGeometry args={[0.038, 0.035, 0.36, 8]} />
-            <meshStandardMaterial color={color} />
-          </mesh>
-          <mesh position={[0, -0.32, 0.23]} rotation={[Math.PI / 3, 0, 0]}>
-            <cylinderGeometry args={[0.017, 0.017, 0.44, 8]} />
-            <meshStandardMaterial color="#fbbf24" emissive="#f59e0b" emissiveIntensity={0.4} />
-          </mesh>
-        </group>
-
-        {/* Right Arm + Dandiya Stick */}
-        <group ref={rightArmRef} position={[0.21, 0.25, 0]}>
-          <mesh position={[0, -0.16, 0.07]}>
-            <cylinderGeometry args={[0.038, 0.035, 0.36, 8]} />
-            <meshStandardMaterial color={color} />
-          </mesh>
-          <mesh position={[0, -0.32, 0.23]} rotation={[Math.PI / 3, 0, 0]}>
-            <cylinderGeometry args={[0.017, 0.017, 0.44, 8]} />
-            <meshStandardMaterial color="#ec4899" emissive="#ec4899" emissiveIntensity={0.4} />
-          </mesh>
-        </group>
-      </group>
+    <group ref={orbitRef}>
+      <RealisticHuman
+        scale={scale}
+        gender={isMale ? 'male' : 'female'}
+        skinTone={skinTone}
+        hairStyle={index}
+        faceSeed={index + 3}
+        topColor={isMale ? color : '#fef3c7'}
+        bottomColor={isMale ? '#f8fafc' : color}
+        outfitType={isMale ? 'kediyu' : 'chaniya'}
+        mode="garba"
+        phaseOffset={index * 0.75}
+        propType="dandiya"
+      />
     </group>
   );
 }
@@ -228,6 +157,7 @@ function FestivalEntrancePavilion({ bannerTex }) {
 export function GarbaEnvironment() {
   const spot1Ref = useRef();
   const spot2Ref = useRef();
+  const garbaPhotos = getEventPhotos('garba');
 
   const { stageLedTex, entranceBannerTex, lawnTex } = useMemo(() => {
     const c = document.createElement('canvas');
@@ -390,7 +320,7 @@ export function GarbaEnvironment() {
       </mesh>
       <pointLight position={[0, 8.2, 0]} color="#fbbf24" intensity={26} distance={38} />
 
-      {/* Real Illuminating Canopy & Full-Lawn Lights */}
+      {/* Real Illuminating Canopy & Full-Lawn Lights (optimized 4-light rig + 8 floor pools) */}
       {[0, 1, 2, 3, 4, 5, 6, 7].map((q) => {
         const ang = (q / 8) * Math.PI * 2;
         const radius = q % 2 === 0 ? 10 : 18;
@@ -398,12 +328,14 @@ export function GarbaEnvironment() {
         const lz = Math.sin(ang) * radius;
         return (
           <group key={q}>
-            <pointLight
-              position={[lx, 5.8, lz]}
-              color={q % 3 === 0 ? '#fde047' : q % 3 === 1 ? '#fb923c' : '#f43f5e'}
-              intensity={14}
-              distance={26}
-            />
+            {q % 2 === 0 && (
+              <pointLight
+                position={[lx, 5.8, lz]}
+                color={q % 4 === 0 ? '#fde047' : '#fb923c'}
+                intensity={18}
+                distance={32}
+              />
+            )}
             {/* Soft Light Pool on Lawn */}
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[lx, 0.015, lz]}>
               <circleGeometry args={[4.2, 24]} />
@@ -429,10 +361,10 @@ export function GarbaEnvironment() {
               <sphereGeometry args={[0.16, 10, 10]} />
               <meshBasicMaterial color="#fde047" />
             </mesh>
-            <pointLight position={[0, 1.5, 0]} color="#fbbf24" intensity={4.5} distance={9} />
           </group>
         ))
       )}
+      <pointLight position={[0, 2.8, 21]} color="#fbbf24" intensity={12} distance={18} />
 
       {/* String Lights Between Outer Trees */}
       {[-12, 0, 12].map((zPos, idx) => (
@@ -537,6 +469,18 @@ export function GarbaEnvironment() {
           skinTone={d.skinTone}
           scale={d.scale}
           isMale={d.isMale}
+        />
+      ))}
+
+      {/* Authentic Garba Photo Displays (Loaded automatically from src/assets/images/garba/) */}
+      {garbaPhotos.slice(0, 2).map((url, idx) => (
+        <PhotoDisplayBoard
+          key={idx}
+          imageUrl={url}
+          position={[idx === 0 ? -10.5 : 10.5, 2.0, -14.5]}
+          rotation={[0, idx === 0 ? 0.35 : -0.35, 0]}
+          size={[4.2, 2.5]}
+          accentColor="#f59e0b"
         />
       ))}
     </group>

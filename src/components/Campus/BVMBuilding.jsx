@@ -134,7 +134,12 @@ export function BVMBuilding() {
       {/* Main Two-Story Academic Core (Recessed behind veranda on ground floor) */}
       <mesh position={[0, 4.5, -1.6]} castShadow receiveShadow>
         <boxGeometry args={[41, 8.0, 9.4]} />
-        <meshStandardMaterial map={wallTexture} roughness={0.78} />
+        <meshStandardMaterial
+          map={wallTexture}
+          bumpMap={wallTexture}
+          bumpScale={0.04}
+          roughness={0.82}
+        />
       </mesh>
 
       {/* Ground-Floor Veranda Ceiling & First-Floor Balcony Slab */}

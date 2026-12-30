@@ -124,11 +124,11 @@ export const Spaceship = forwardRef(function Spaceship(
       }),
       cockpitGlass: new THREE.MeshPhysicalMaterial({
         color: '#061a30',
-        metalness: 0.18,
+        metalness: 0.2,
         roughness: 0.05,
-        transmission: 0.35,
+        clearcoat: 1.0,
         transparent: true,
-        opacity: 0.88,
+        opacity: 0.86,
         emissive: '#0284c7',
         emissiveIntensity: 0.18,
       }),
@@ -202,9 +202,12 @@ export const Spaceship = forwardRef(function Spaceship(
       <mesh position={[0, 0.42, 1.55]} rotation={[0.18, 0, 0]} scale={[0.7, 0.44, 1.42]} material={materials.cockpitGlass}>
         <sphereGeometry args={[0.82, 28, 20]} />
       </mesh>
-      {(cockpitActive || doorOpen) && (
-        <pointLight position={[0, 0.65, 1.5]} color="#38bdf8" intensity={4.0} distance={8} />
-      )}
+      <pointLight
+        position={[0, 0.65, 1.5]}
+        color="#38bdf8"
+        intensity={cockpitActive || doorOpen ? 4.0 : 0}
+        distance={8}
+      />
 
       {/* Beveled Swept Delta Wings (Right & Mirrored Left) */}
       <mesh geometry={wingGeo} position={[0, -0.14, 0]} material={materials.ceramicWhite} castShadow receiveShadow />
@@ -270,10 +273,13 @@ export const Spaceship = forwardRef(function Spaceship(
         ))}
       </group>
 
-      {/* Landing Lights */}
-      {landingLightsOn && (
-        <pointLight position={[0, -0.75, 1.4]} color="#7dd3fc" intensity={5.0} distance={16} />
-      )}
+      {/* Landing Lights (always mounted, intensity toggled to avoid shader recompile) */}
+      <pointLight
+        position={[0, -0.75, 1.4]}
+        color="#7dd3fc"
+        intensity={landingLightsOn ? 5.0 : 0}
+        distance={16}
+      />
 
       {/* Landing Dust Ring */}
       <mesh ref={dustRef} position={[0, -0.52, 0]} rotation={[-Math.PI / 2, 0, 0]} visible={false}>

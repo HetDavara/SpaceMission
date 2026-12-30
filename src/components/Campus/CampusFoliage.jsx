@@ -24,12 +24,12 @@ function PalmTree({ position, scale = 1, lean = 0.04 }) {
           return (
             <group key={i} rotation={[0, angle, 0]}>
               <mesh position={[1.15, 0.18, 0]} rotation={[0, 0, tilt]} castShadow>
-                <boxGeometry args={[2.35, 0.07, 0.52]} />
-                <meshStandardMaterial color={i % 2 === 0 ? '#2b6a3c' : '#357a47'} roughness={0.78} />
+                <coneGeometry args={[0.26, 2.35, 6]} rotation={[0, 0, Math.PI / 2]} />
+                <meshStandardMaterial color={i % 2 === 0 ? '#2b6a3c' : '#357a47'} roughness={0.76} />
               </mesh>
-              <mesh position={[2.3, -0.45, 0]} rotation={[0, 0, tilt - 0.52]} castShadow>
-                <boxGeometry args={[1.3, 0.05, 0.4]} />
-                <meshStandardMaterial color="#3f8f54" roughness={0.8} />
+              <mesh position={[2.25, -0.45, 0]} rotation={[0, 0, tilt - 0.52]} castShadow>
+                <coneGeometry args={[0.2, 1.35, 6]} rotation={[0, 0, Math.PI / 2]} />
+                <meshStandardMaterial color="#3f8f54" roughness={0.78} />
               </mesh>
             </group>
           );
@@ -122,17 +122,32 @@ export function CampusFoliage() {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 6]} receiveShadow>
         <planeGeometry args={[150, 150]} />
-        <meshStandardMaterial map={grassTex} roughness={0.95} />
+        <meshStandardMaterial
+          map={grassTex}
+          bumpMap={grassTex}
+          bumpScale={0.08}
+          roughness={0.94}
+        />
       </mesh>
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 16]} receiveShadow>
         <planeGeometry args={[13.2, 42]} />
-        <meshStandardMaterial map={pathTex} roughness={0.85} />
+        <meshStandardMaterial
+          map={pathTex}
+          bumpMap={pathTex}
+          bumpScale={0.03}
+          roughness={0.86}
+        />
       </mesh>
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0.6]} receiveShadow>
         <planeGeometry args={[48, 5.4]} />
-        <meshStandardMaterial map={pathTex} roughness={0.85} />
+        <meshStandardMaterial
+          map={pathTex}
+          bumpMap={pathTex}
+          bumpScale={0.03}
+          roughness={0.86}
+        />
       </mesh>
 
       {hedgeBlocks.map((h, i) => (
