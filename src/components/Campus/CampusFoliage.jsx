@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import * as THREE from 'three';
+import { getBVMTextures } from './bvmTextures';
 
 /**
  * Tall slender Royal Palm tree with characteristic red-and-white painted base bands
@@ -95,43 +95,7 @@ function ShortFanPalm({ position }) {
  * foreground fan palm (Photos 3 & 4), and red-white banded royal palms.
  */
 export function CampusFoliage() {
-  const { grassTex, pathTex } = useMemo(() => {
-    const gCanvas = document.createElement('canvas');
-    gCanvas.width = 256;
-    gCanvas.height = 256;
-    const gCtx = gCanvas.getContext('2d');
-    gCtx.fillStyle = '#3a7d38';
-    gCtx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 2400; i++) {
-      gCtx.fillStyle = Math.random() > 0.5 ? 'rgba(34, 85, 32, 0.35)' : 'rgba(105, 168, 72, 0.25)';
-      gCtx.fillRect(Math.random() * 256, Math.random() * 256, 3, 5);
-    }
-    const gTex = new THREE.CanvasTexture(gCanvas);
-    gTex.wrapS = THREE.RepeatWrapping;
-    gTex.wrapT = THREE.RepeatWrapping;
-    gTex.repeat.set(22, 22);
-
-    // Warm Terracotta-Brown Paved Campus Road Texture (Matching Photo)
-    const pCanvas = document.createElement('canvas');
-    pCanvas.width = 256;
-    pCanvas.height = 256;
-    const pCtx = pCanvas.getContext('2d');
-    pCtx.fillStyle = '#9c6652';
-    pCtx.fillRect(0, 0, 256, 256);
-    pCtx.strokeStyle = 'rgba(70, 38, 28, 0.22)';
-    pCtx.lineWidth = 2;
-    for (let x = 0; x < 256; x += 64) {
-      for (let y = 0; y < 256; y += 64) {
-        pCtx.strokeRect(x, y, 64, 64);
-      }
-    }
-    const pTex = new THREE.CanvasTexture(pCanvas);
-    pTex.wrapS = THREE.RepeatWrapping;
-    pTex.wrapT = THREE.RepeatWrapping;
-    pTex.repeat.set(6, 14);
-
-    return { grassTex: gTex, pathTex: pTex };
-  }, []);
+  const { grass, paver } = useMemo(() => getBVMTextures(), []);
 
   // Signature BVM Royal Palms: Photo 2 left walkway row + center framing + right cluster
   const palmPositions = [
@@ -165,8 +129,9 @@ export function CampusFoliage() {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 6]} receiveShadow>
         <planeGeometry args={[150, 150]} />
         <meshStandardMaterial
-          map={grassTex}
-          bumpMap={grassTex}
+          map={grass.map}
+          roughnessMap={grass.roughnessMap}
+          bumpMap={grass.roughnessMap}
           bumpScale={0.07}
           roughness={0.94}
         />
@@ -175,25 +140,49 @@ export function CampusFoliage() {
       {/* Photo 2 Left Straight Paved Walkway */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-7.8, 0.012, 13]} receiveShadow>
         <planeGeometry args={[4.2, 30]} />
-        <meshStandardMaterial map={pathTex} roughness={0.86} />
+        <meshStandardMaterial
+          map={paver.map}
+          roughnessMap={paver.roughnessMap}
+          bumpMap={paver.roughnessMap}
+          bumpScale={0.035}
+          roughness={0.88}
+        />
       </mesh>
 
       {/* Photo 2 Right Paved Pathway */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[9.4, 0.012, 11]} receiveShadow>
         <planeGeometry args={[3.6, 26]} />
-        <meshStandardMaterial map={pathTex} roughness={0.86} />
+        <meshStandardMaterial
+          map={paver.map}
+          roughnessMap={paver.roughnessMap}
+          bumpMap={paver.roughnessMap}
+          bumpScale={0.035}
+          roughness={0.88}
+        />
       </mesh>
 
       {/* Circular Paved Plaza Ring Around Fountain */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 8.5]} receiveShadow>
         <ringGeometry args={[5.05, 6.8, 48]} />
-        <meshStandardMaterial map={pathTex} roughness={0.86} />
+        <meshStandardMaterial
+          map={paver.map}
+          roughnessMap={paver.roughnessMap}
+          bumpMap={paver.roughnessMap}
+          bumpScale={0.035}
+          roughness={0.88}
+        />
       </mesh>
 
       {/* Sweeping Building-Front Driveway */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.014, 0.6]} receiveShadow>
         <planeGeometry args={[56, 4.2]} />
-        <meshStandardMaterial map={pathTex} roughness={0.86} />
+        <meshStandardMaterial
+          map={paver.map}
+          roughnessMap={paver.roughnessMap}
+          bumpMap={paver.roughnessMap}
+          bumpScale={0.035}
+          roughness={0.88}
+        />
       </mesh>
 
       {/* Trimmed Hedges */}

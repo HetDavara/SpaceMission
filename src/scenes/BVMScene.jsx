@@ -2,6 +2,7 @@ import React from 'react';
 import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { BVMBuilding } from '../components/Campus/BVMBuilding';
 import { CampusFoliage } from '../components/Campus/CampusFoliage';
+import { CampusProps } from '../components/Campus/CampusProps';
 import { FountainPlaza } from '../components/Campus/FountainPlaza';
 import { CampusStudents } from '../components/Campus/CampusStudents';
 import { PhotoDisplayBoard } from '../components/EventEnvironment/PhotoDisplayBoard';
@@ -12,7 +13,7 @@ export const BVMScene = React.memo(function BVMScene() {
   return (
     <group>
       <color attach="background" args={['#1e6be6']} />
-      <fog attach="fog" args={['#7cc4fa', 58, 145]} />
+      <fog attach="fog" args={['#8bcdf9', 64, 165]} />
 
       <Sky
         distance={450000}
@@ -49,6 +50,7 @@ export const BVMScene = React.memo(function BVMScene() {
 
       <BVMBuilding />
       <CampusFoliage />
+      <CampusProps />
       <FountainPlaza position={[0, 0, 8.5]} />
       <CampusStudents />
 
