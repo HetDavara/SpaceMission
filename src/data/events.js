@@ -54,23 +54,23 @@ export const TRAVEL_STATES = {
 
 export const SCENE_CONFIGS = {
   bvm: {
-    robotSpawn: [0, 0, 17],
+    robotSpawn: [0, 0, 17.5],
     robotRotY: Math.PI,
     landingPad: [-16.5, 0.55, 22.5],
     shipRotY: 0.42,
     boardingOffset: [2.6, 0, 0.6],
     bounds: { minX: -28, maxX: 28, minZ: -2, maxZ: 34 },
     colliders: [
-      { type: 'box', minX: -22, maxX: 22, minZ: -18, maxZ: -3.2 }, // BVM Main Building
+      { type: 'box', minX: -27, maxX: 27, minZ: -18, maxZ: -3.2 }, // BVM Main Building
       { type: 'box', minX: -5.4, maxX: 5.4, minZ: -4, maxZ: 2.3 }, // Portico steps
-      { type: 'circle', x: 0, z: 8.5, r: 4.85 }, // Circular Fountain Plaza
+      { type: 'circle', x: 0, z: 8.5, r: 5.2 }, // Circular Fountain Plaza
     ],
   },
   garba: {
     robotSpawn: [0, 0, 24.5],
     robotRotY: Math.PI,
-    landingPad: [-15.5, 0.55, 25.5],
-    shipRotY: 0.48,
+    landingPad: [-9.5, 0.55, 22.5],
+    shipRotY: 0.25,
     boardingOffset: [2.6, 0, 0.6],
     bounds: { minX: -26, maxX: 26, minZ: -22, maxZ: 34 },
     colliders: [

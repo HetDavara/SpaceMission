@@ -5,19 +5,19 @@ import { GarbaEnvironment } from '../components/EventEnvironment/GarbaEnvironmen
 export const GarbaScene = React.memo(function GarbaScene() {
   return (
     <group>
-      <color attach="background" args={['#050714']} />
-      <fog attach="fog" args={['#080c1c', 28, 88]} />
+      <color attach="background" args={['#060918']} />
+      <fog attach="fog" args={['#080c1c', 42, 120]} />
 
-      <Stars radius={90} depth={45} count={2500} factor={3.2} saturation={0.4} fade speed={0.6} />
+      <Stars radius={90} depth={45} count={1200} factor={3.0} saturation={0.4} fade speed={0.6} />
 
-      <ambientLight intensity={0.38} color="#fde68a" />
-      <hemisphereLight args={['#312e81', '#0f172a', 0.45]} />
+      <ambientLight intensity={0.48} color="#fde68a" />
+      <hemisphereLight args={['#312e81', '#0f172a', 0.55]} />
       <directionalLight
         position={[14, 24, 16]}
-        intensity={0.75}
+        intensity={0.85}
         color="#fbbf24"
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[512, 512]}
       />
 
       <GarbaEnvironment />

@@ -2,90 +2,61 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 
 /**
- * Architectural 3D recreation of Birla Vishvakarma Mahavidyalaya (BVM) Main Building:
- * textured cream sandstone walls, recessed ground-floor arched veranda colonnade,
- * upper-floor arched windows with mullions, grand 4-column portico with pediment & BVM emblem,
- * terracotta hipped roof trim, and multi-tiered central clock tower.
+ * Accurate 3D recreation of Birla Vishvakarma Mahavidyalaya (BVM) Main Building
+ * matching the reference photograph: wide two-story cream facade, rhythmic vertical
+ * pilasters & dark rectangular window bands, flat stepped cornice roofline,
+ * central entrance portico with full college banner, and flat-topped square clock tower
+ * with dark vertical louver panel, round clock face, and rooftop flagpole.
  */
 export function BVMBuilding() {
-  const { wallTexture, roofTexture, emblemTexture, clockTexture } = useMemo(() => {
-    // Procedural Cream Sandstone / Heritage Plaster Texture
+  const { wallTexture, bannerTexture, clockTexture } = useMemo(() => {
+    // Warm Cream Stucco / Sandstone Texture
     const wCanvas = document.createElement('canvas');
     wCanvas.width = 512;
     wCanvas.height = 512;
     const wCtx = wCanvas.getContext('2d');
-    wCtx.fillStyle = '#efe0c4';
+    wCtx.fillStyle = '#eddab4';
     wCtx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 3600; i++) {
-      const x = Math.random() * 512;
-      const y = Math.random() * 512;
-      const alpha = Math.random() * 0.065;
-      wCtx.fillStyle = Math.random() > 0.5 ? `rgba(150,115,75,${alpha})` : `rgba(255,252,240,${alpha})`;
-      wCtx.fillRect(x, y, 4, 3);
-    }
-    wCtx.strokeStyle = 'rgba(160, 130, 90, 0.16)';
-    wCtx.lineWidth = 1;
-    for (let y = 0; y < 512; y += 32) {
-      wCtx.beginPath();
-      wCtx.moveTo(0, y);
-      wCtx.lineTo(512, y);
-      wCtx.stroke();
+    for (let i = 0; i < 3000; i++) {
+      const alpha = Math.random() * 0.055;
+      wCtx.fillStyle = Math.random() > 0.5 ? `rgba(145,110,65,${alpha})` : `rgba(255,250,235,${alpha})`;
+      wCtx.fillRect(Math.random() * 512, Math.random() * 512, 4, 3);
     }
     const wTex = new THREE.CanvasTexture(wCanvas);
     wTex.wrapS = THREE.RepeatWrapping;
     wTex.wrapT = THREE.RepeatWrapping;
-    wTex.repeat.set(6, 2);
+    wTex.repeat.set(8, 2);
 
-    // Terracotta Roof Tile Texture
-    const rCanvas = document.createElement('canvas');
-    rCanvas.width = 256;
-    rCanvas.height = 256;
-    const rCtx = rCanvas.getContext('2d');
-    rCtx.fillStyle = '#8b3e24';
-    rCtx.fillRect(0, 0, 256, 256);
-    rCtx.strokeStyle = 'rgba(55, 20, 10, 0.35)';
-    rCtx.lineWidth = 2;
-    for (let x = 0; x < 256; x += 16) {
-      rCtx.beginPath();
-      rCtx.moveTo(x, 0);
-      rCtx.lineTo(x, 256);
-      rCtx.stroke();
-    }
-    const rTex = new THREE.CanvasTexture(rCanvas);
-    rTex.wrapS = THREE.RepeatWrapping;
-    rTex.wrapT = THREE.RepeatWrapping;
-    rTex.repeat.set(10, 2);
-
-    // High-resolution Full College Name Banner Texture (zero cut-off)
+    // Full College Name Banner Texture
     const eCanvas = document.createElement('canvas');
     eCanvas.width = 1280;
-    eCanvas.height = 256;
+    eCanvas.height = 220;
     const eCtx = eCanvas.getContext('2d');
-    eCtx.fillStyle = '#0f1f44';
-    eCtx.fillRect(0, 0, 1280, 256);
+    eCtx.fillStyle = '#172554';
+    eCtx.fillRect(0, 0, 1280, 220);
     eCtx.strokeStyle = '#d4af37';
     eCtx.lineWidth = 8;
-    eCtx.strokeRect(12, 12, 1256, 232);
+    eCtx.strokeRect(10, 10, 1260, 200);
     eCtx.fillStyle = '#fef3c7';
     eCtx.font = 'bold 50px Georgia, serif';
     eCtx.textAlign = 'center';
     eCtx.textBaseline = 'middle';
-    eCtx.fillText('BIRLA VISHVAKARMA MAHAVIDYALAYA', 640, 102);
+    eCtx.fillText('BIRLA VISHVAKARMA MAHAVIDYALAYA', 640, 88);
     eCtx.fillStyle = '#fbbf24';
     eCtx.font = '600 24px sans-serif';
-    eCtx.fillText('ENGINEERING COLLEGE • VALLABH VIDYANAGAR • EST. 1948', 640, 176);
+    eCtx.fillText('ENGINEERING COLLEGE • VALLABH VIDYANAGAR • EST. 1948', 640, 156);
     const eTex = new THREE.CanvasTexture(eCanvas);
 
-    // Classic Illuminated Clock Face
+    // Classic Round White Clock Face
     const cCanvas = document.createElement('canvas');
     cCanvas.width = 256;
     cCanvas.height = 256;
     const cCtx = cCanvas.getContext('2d');
-    cCtx.fillStyle = '#fefce8';
+    cCtx.fillStyle = '#fafaf9';
     cCtx.beginPath();
-    cCtx.arc(128, 128, 120, 0, Math.PI * 2);
+    cCtx.arc(128, 128, 118, 0, Math.PI * 2);
     cCtx.fill();
-    cCtx.strokeStyle = '#78350f';
+    cCtx.strokeStyle = '#57534e';
     cCtx.lineWidth = 10;
     cCtx.stroke();
     for (let i = 0; i < 12; i++) {
@@ -93,11 +64,11 @@ export function BVMBuilding() {
       cCtx.save();
       cCtx.translate(128, 128);
       cCtx.rotate(ang);
-      cCtx.fillStyle = '#1e293b';
-      cCtx.fillRect(-3, -104, 6, 18);
+      cCtx.fillStyle = '#1c1917';
+      cCtx.fillRect(-3, -100, 6, 16);
       cCtx.restore();
     }
-    cCtx.strokeStyle = '#0f172a';
+    cCtx.strokeStyle = '#1c1917';
     cCtx.lineWidth = 7;
     cCtx.lineCap = 'round';
     cCtx.beginPath();
@@ -107,232 +78,182 @@ export function BVMBuilding() {
     cCtx.lineWidth = 5;
     cCtx.beginPath();
     cCtx.moveTo(128, 128);
-    cCtx.lineTo(182, 146);
+    cCtx.lineTo(182, 148);
     cCtx.stroke();
     const cTex = new THREE.CanvasTexture(cCanvas);
 
-    return {
-      wallTexture: wTex,
-      roofTexture: rTex,
-      emblemTexture: eTex,
-      clockTexture: cTex,
-    };
+    return { wallTexture: wTex, bannerTexture: eTex, clockTexture: cTex };
   }, []);
 
-  const creamTrim = '#e2cfa9';
-  const windowGlass = '#142a46';
-  const wingBays = [-16.8, -13.8, -10.8, -7.8, 7.8, 10.8, 13.8, 16.8];
+  const creamTrim = '#e6cf9e';
+  const darkWindow = '#291c16';
+
+  // 10 rhythmic window bays on left wing and 10 on right wing (matching photo proportions)
+  const wingBays = [
+    -23.5, -21.2, -18.9, -16.6, -14.3, -12.0, -9.7, -7.4, -5.1,
+    5.1, 7.4, 9.7, 12.0, 14.3, 16.6, 18.9, 21.2, 23.5,
+  ];
 
   return (
     <group position={[0, 0, -10]}>
-      {/* Sandstone Ground Plinth */}
-      <mesh position={[0, 0.28, 0]} receiveShadow>
-        <boxGeometry args={[44, 0.56, 14.8]} />
-        <meshStandardMaterial color="#c9bca4" roughness={0.85} />
+      {/* Ground Plinth */}
+      <mesh position={[0, 0.22, 0]} receiveShadow>
+        <boxGeometry args={[54, 0.44, 13.5]} />
+        <meshStandardMaterial color="#cbbba0" roughness={0.85} />
       </mesh>
 
-      {/* Main Two-Story Academic Core (Recessed behind veranda on ground floor) */}
-      <mesh position={[0, 4.5, -1.6]} castShadow receiveShadow>
-        <boxGeometry args={[41, 8.0, 9.4]} />
+      {/* Main Long Two-Story Cream Facade */}
+      <mesh position={[0, 4.1, -1.2]} castShadow receiveShadow>
+        <boxGeometry args={[52, 7.4, 9.2]} />
         <meshStandardMaterial
           map={wallTexture}
           bumpMap={wallTexture}
-          bumpScale={0.04}
-          roughness={0.82}
+          bumpScale={0.03}
+          roughness={0.8}
         />
       </mesh>
 
-      {/* Ground-Floor Veranda Ceiling & First-Floor Balcony Slab */}
-      <mesh position={[0, 4.35, 3.65]} castShadow receiveShadow>
-        <boxGeometry args={[41.4, 0.32, 2.1]} />
+      {/* Mid-Floor Horizontal Cream Band */}
+      <mesh position={[0, 4.15, 3.44]} castShadow>
+        <boxGeometry args={[52.3, 0.34, 0.22]} />
         <meshStandardMaterial color={creamTrim} roughness={0.72} />
       </mesh>
 
-      {/* Decorative Cornice & Pitched Terracotta Roof Eaves */}
-      <mesh position={[0, 8.65, -1.4]} castShadow>
-        <boxGeometry args={[42.2, 0.45, 11.2]} />
+      {/* Flat Stepped Roof Cornice & Parapet (Matching Photo) */}
+      <mesh position={[0, 7.95, -1.2]} castShadow>
+        <boxGeometry args={[52.6, 0.36, 9.6]} />
         <meshStandardMaterial color={creamTrim} roughness={0.7} />
       </mesh>
-      <mesh position={[0, 9.35, -1.4]} castShadow>
-        <boxGeometry args={[41.4, 0.95, 10.4]} />
-        <meshStandardMaterial map={roofTexture} roughness={0.68} />
+      <mesh position={[0, 8.28, -1.2]} castShadow>
+        <boxGeometry args={[52.2, 0.32, 9.3]} />
+        <meshStandardMaterial map={wallTexture} roughness={0.75} />
       </mesh>
 
-      {/* Corner Heritage Pavilions (Left & Right) */}
-      {[-19.2, 19.2].map((x, idx) => (
-        <group key={idx} position={[x, 4.9, -0.5]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[4.4, 9.0, 11.6]} />
-            <meshStandardMaterial map={wallTexture} roughness={0.75} />
-          </mesh>
-          <mesh position={[0, 4.85, 0]} castShadow>
-            <boxGeometry args={[4.9, 0.75, 12.1]} />
-            <meshStandardMaterial map={roofTexture} roughness={0.65} />
-          </mesh>
-        </group>
-      ))}
-
-      {/* Rhythmic Wing Bays: Ground Colonnade Piers + Upper Arched Windows */}
+      {/* Rhythmic Pilasters & Two Rows of Dark Rectangular Windows */}
       {wingBays.map((x, i) => (
         <group key={i}>
-          {/* Ground-Floor Veranda Pier */}
-          <mesh position={[x - 1.5, 2.4, 4.35]} castShadow receiveShadow>
-            <boxGeometry args={[0.48, 3.85, 0.48]} />
-            <meshStandardMaterial map={wallTexture} roughness={0.72} />
-          </mesh>
-          {/* Upper Pilaster */}
-          <mesh position={[x - 1.5, 6.45, 3.22]} castShadow>
-            <boxGeometry args={[0.36, 4.0, 0.24]} />
+          {/* Vertical Pilaster */}
+          <mesh position={[x - 1.15, 4.15, 3.44]} castShadow>
+            <boxGeometry args={[0.32, 7.4, 0.18]} />
             <meshStandardMaterial color={creamTrim} roughness={0.72} />
           </mesh>
 
-          {/* Ground-Floor Recessed Door/Window behind Veranda */}
-          <group position={[x, 2.25, 3.12]}>
-            <mesh>
-              <boxGeometry args={[1.65, 2.25, 0.14]} />
-              <meshStandardMaterial color={creamTrim} roughness={0.7} />
-            </mesh>
-            <mesh position={[0, 0, 0.05]}>
-              <boxGeometry args={[1.3, 1.9, 0.08]} />
-              <meshStandardMaterial color={windowGlass} metalness={0.68} roughness={0.14} />
-            </mesh>
-          </group>
-
-          {/* First-Floor Arched Window with Mullions */}
-          <group position={[x, 6.25, 3.18]}>
-            <mesh>
-              <boxGeometry args={[1.78, 2.3, 0.18]} />
-              <meshStandardMaterial color={creamTrim} roughness={0.7} />
-            </mesh>
-            <mesh position={[0, 1.15, 0.02]}>
-              <cylinderGeometry args={[0.84, 0.84, 0.16, 16, 1, false, 0, Math.PI]} rotation={[0, 0, Math.PI / 2]} />
-              <meshStandardMaterial color={creamTrim} roughness={0.7} />
-            </mesh>
-            <mesh position={[0, 0, 0.06]}>
-              <boxGeometry args={[1.4, 1.95, 0.1]} />
-              <meshStandardMaterial color={windowGlass} metalness={0.7} roughness={0.12} />
-            </mesh>
-            <mesh position={[0, 0, 0.12]}>
-              <boxGeometry args={[0.06, 1.95, 0.04]} />
-              <meshStandardMaterial color={creamTrim} />
-            </mesh>
-            <mesh position={[0, 0.15, 0.12]}>
-              <boxGeometry args={[1.4, 0.06, 0.04]} />
-              <meshStandardMaterial color={creamTrim} />
-            </mesh>
-            <mesh position={[0, -1.18, 0.14]}>
-              <boxGeometry args={[1.95, 0.14, 0.26]} />
-              <meshStandardMaterial color="#d4be98" roughness={0.8} />
-            </mesh>
-          </group>
+          {/* Ground Floor & First Floor Windows */}
+          {[2.25, 5.85].map((y, fIdx) => (
+            <group key={fIdx} position={[x, y, 3.42]}>
+              <mesh>
+                <boxGeometry args={[1.38, 2.15, 0.12]} />
+                <meshStandardMaterial color={creamTrim} roughness={0.72} />
+              </mesh>
+              <mesh position={[0, 0, 0.04]}>
+                <boxGeometry args={[1.15, 1.9, 0.08]} />
+                <meshStandardMaterial color={darkWindow} metalness={0.45} roughness={0.25} />
+              </mesh>
+            </group>
+          ))}
         </group>
       ))}
 
-      {/* Grand Central Entrance Portico */}
-      <group position={[0, 0, 5.1]}>
-        {[0, 1, 2, 3].map((step) => (
-          <mesh key={step} position={[0, 0.14 + step * 0.15, 2.35 - step * 0.5]} receiveShadow>
-            <boxGeometry args={[10.8 - step * 0.35, 0.16, 0.56]} />
+      {/* Central Entrance Portico */}
+      <group position={[0, 0, 4.2]}>
+        {[0, 1, 2].map((step) => (
+          <mesh key={step} position={[0, 0.12 + step * 0.14, 1.75 - step * 0.45]} receiveShadow>
+            <boxGeometry args={[8.4 - step * 0.3, 0.14, 0.5]} />
             <meshStandardMaterial color="#d6cab3" roughness={0.85} />
           </mesh>
         ))}
 
-        {/* Portico Roof & Balustrade */}
-        <mesh position={[0, 5.2, 0.2]} castShadow receiveShadow>
-          <boxGeometry args={[10.6, 0.55, 4.8]} />
-          <meshStandardMaterial color={creamTrim} roughness={0.7} />
-        </mesh>
-        <mesh position={[0, 5.75, 2.45]} castShadow>
-          <boxGeometry args={[10.6, 0.55, 0.26]} />
-          <meshStandardMaterial color={creamTrim} roughness={0.7} />
+        {/* Portico Canopy Slab */}
+        <mesh position={[0, 4.25, 0.3]} castShadow receiveShadow>
+          <boxGeometry args={[8.2, 0.42, 3.2]} />
+          <meshStandardMaterial color={creamTrim} roughness={0.72} />
         </mesh>
 
-        {/* Four Classical Columns */}
-        {[-4.2, -1.65, 1.65, 4.2].map((px, idx) => (
-          <group key={idx} position={[px, 2.7, 1.95]}>
-            <mesh castShadow receiveShadow>
-              <cylinderGeometry args={[0.31, 0.37, 4.6, 20]} />
-              <meshStandardMaterial map={wallTexture} roughness={0.72} />
-            </mesh>
-            <mesh position={[0, -2.25, 0]}>
-              <boxGeometry args={[0.92, 0.32, 0.92]} />
-              <meshStandardMaterial color={creamTrim} roughness={0.75} />
-            </mesh>
-            <mesh position={[0, 2.2, 0]}>
-              <boxGeometry args={[0.9, 0.28, 0.9]} />
-              <meshStandardMaterial color={creamTrim} roughness={0.75} />
-            </mesh>
-          </group>
+        {/* Four Square/Fluted Portico Columns */}
+        {[-3.4, -1.35, 1.35, 3.4].map((px, idx) => (
+          <mesh key={idx} position={[px, 2.25, 1.45]} castShadow receiveShadow>
+            <boxGeometry args={[0.42, 3.9, 0.42]} />
+            <meshStandardMaterial map={wallTexture} roughness={0.74} />
+          </mesh>
         ))}
 
-        {/* Main Entrance Double Doors */}
-        <mesh position={[0, 2.25, -0.95]}>
-          <boxGeometry args={[3.5, 3.85, 0.22]} />
-          <meshStandardMaterial color="#3e2723" roughness={0.55} />
-        </mesh>
-        <mesh position={[0, 4.38, -0.92]}>
-          <boxGeometry args={[3.7, 0.42, 0.25]} />
-          <meshStandardMaterial color="#d4af37" metalness={0.68} roughness={0.26} />
+        {/* Main Entrance Doors */}
+        <mesh position={[0, 2.05, -0.75]}>
+          <boxGeometry args={[3.2, 3.4, 0.2]} />
+          <meshStandardMaterial color="#291c16" roughness={0.6} />
         </mesh>
 
         {/* Full-Width BIRLA VISHVAKARMA MAHAVIDYALAYA Banner */}
-        <mesh position={[0, 7.05, -0.78]}>
-          <boxGeometry args={[10.4, 2.2, 0.28]} />
+        <mesh position={[0, 4.95, 1.72]}>
+          <boxGeometry args={[8.0, 1.15, 0.2]} />
           <meshStandardMaterial color={creamTrim} roughness={0.65} />
         </mesh>
-        <mesh position={[0, 7.05, -0.62]}>
-          <planeGeometry args={[10.0, 1.96]} />
-          <meshStandardMaterial map={emblemTexture} roughness={0.35} />
+        <mesh position={[0, 4.95, 1.84]}>
+          <planeGeometry args={[7.7, 0.98]} />
+          <meshStandardMaterial map={bannerTexture} roughness={0.35} />
         </mesh>
+
+        {/* Sculpted Circular BVM Gear/Wheel Emblem Crest (Photo 1) */}
+        <group position={[0, 6.25, 1.92]}>
+          <mesh>
+            <torusGeometry args={[0.72, 0.09, 12, 28]} />
+            <meshStandardMaterial color="#e6cf9e" roughness={0.55} />
+          </mesh>
+          <mesh>
+            <torusGeometry args={[0.42, 0.06, 10, 22]} />
+            <meshStandardMaterial color="#d4af37" metalness={0.55} roughness={0.35} />
+          </mesh>
+          <mesh rotation={[0, 0, Math.PI / 4]}>
+            <boxGeometry args={[1.35, 0.06, 0.05]} />
+            <meshStandardMaterial color="#e6cf9e" />
+          </mesh>
+          <mesh rotation={[0, 0, -Math.PI / 4]}>
+            <boxGeometry args={[1.35, 0.06, 0.05]} />
+            <meshStandardMaterial color="#e6cf9e" />
+          </mesh>
+        </group>
       </group>
 
-      {/* Iconic Central Elevated Clock Tower */}
-      <group position={[0, 9.6, 0]}>
-        <mesh position={[0, 2.7, 0]} castShadow receiveShadow>
-          <boxGeometry args={[6.0, 5.4, 6.0]} />
+      {/* Iconic Central Square Flat-Topped Clock Tower (Matching Photo) */}
+      <group position={[0, 8.4, 1.15]}>
+        <mesh position={[0, 2.6, 0]} castShadow receiveShadow>
+          <boxGeometry args={[6.8, 5.2, 5.2]} />
           <meshStandardMaterial map={wallTexture} roughness={0.74} />
         </mesh>
-        {[
-          [-2.9, -2.9],
-          [2.9, -2.9],
-          [-2.9, 2.9],
-          [2.9, 2.9],
-        ].map(([cx, cz], idx) => (
-          <mesh key={idx} position={[cx, 2.7, cz]} castShadow>
-            <boxGeometry args={[0.6, 5.5, 0.6]} />
-            <meshStandardMaterial color={creamTrim} roughness={0.7} />
+
+        {/* Dark Vertical Louvered Center Panel on Clock Tower */}
+        <mesh position={[0, 2.55, 2.62]}>
+          <boxGeometry args={[1.95, 4.6, 0.12]} />
+          <meshStandardMaterial color="#3b271c" roughness={0.65} />
+        </mesh>
+
+        {/* Round White Clock Face Centered in Upper Louver Panel */}
+        <mesh position={[0, 3.4, 2.7]}>
+          <circleGeometry args={[1.05, 32]} />
+          <meshStandardMaterial map={clockTexture} roughness={0.35} />
+        </mesh>
+        {/* Side & Rear Clock Faces */}
+        <mesh position={[0, 3.4, -2.62]} rotation={[0, Math.PI, 0]}>
+          <circleGeometry args={[1.05, 32]} />
+          <meshStandardMaterial map={clockTexture} roughness={0.35} />
+        </mesh>
+
+        {/* Stepped Square Top Cornice + Dentil Blocks (Photos 1, 3, 4) */}
+        <mesh position={[0, 5.32, 0]} castShadow>
+          <boxGeometry args={[7.25, 0.36, 5.65]} />
+          <meshStandardMaterial color={creamTrim} roughness={0.7} />
+        </mesh>
+        {[-3.1, -2.5, -1.9, -1.3, -0.7, -0.1, 0.5, 1.1, 1.7, 2.3, 2.9].map((dx, i) => (
+          <mesh key={i} position={[dx, 5.02, 2.7]}>
+            <boxGeometry args={[0.26, 0.28, 0.24]} />
+            <meshStandardMaterial color="#f5f5f4" roughness={0.68} />
           </mesh>
         ))}
 
-        {/* Clock Chamber */}
-        <mesh position={[0, 7.3, 0]} castShadow>
-          <boxGeometry args={[4.7, 3.9, 4.7]} />
-          <meshStandardMaterial map={wallTexture} roughness={0.72} />
-        </mesh>
-
-        {[
-          { pos: [0, 7.4, 2.39], rot: [0, 0, 0] },
-          { pos: [0, 7.4, -2.39], rot: [0, Math.PI, 0] },
-          { pos: [2.39, 7.4, 0], rot: [0, Math.PI / 2, 0] },
-          { pos: [-2.39, 7.4, 0], rot: [0, -Math.PI / 2, 0] },
-        ].map((face, idx) => (
-          <mesh key={idx} position={face.pos} rotation={face.rot}>
-            <circleGeometry args={[1.28, 28]} />
-            <meshStandardMaterial map={clockTexture} emissive="#fef9c3" emissiveIntensity={0.22} roughness={0.35} />
-          </mesh>
-        ))}
-
-        <mesh position={[0, 9.4, 0]} castShadow>
-          <boxGeometry args={[5.2, 0.44, 5.2]} />
-          <meshStandardMaterial map={roofTexture} roughness={0.65} />
-        </mesh>
-        <mesh position={[0, 10.45, 0]} castShadow>
-          <sphereGeometry args={[2.1, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-          <meshStandardMaterial map={roofTexture} roughness={0.55} />
-        </mesh>
-        <mesh position={[0, 12.4, 0]}>
-          <cylinderGeometry args={[0.06, 0.14, 2.1, 10]} />
-          <meshStandardMaterial color="#d4af37" metalness={0.88} roughness={0.22} />
+        {/* Rooftop Flagpole */}
+        <mesh position={[0, 6.8, 0]}>
+          <cylinderGeometry args={[0.04, 0.06, 2.8, 8]} />
+          <meshStandardMaterial color="#e2e8f0" metalness={0.8} roughness={0.25} />
         </mesh>
       </group>
     </group>

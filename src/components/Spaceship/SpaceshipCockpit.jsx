@@ -263,7 +263,7 @@ export const SpaceshipCockpit = forwardRef(function SpaceshipCockpit(
         </group>
       ))}
 
-      {/* Center Floating Holographic Destination Panels (Inside 3D Cockpit) */}
+      {/* Center Floating Holographic Destination Panels (Inside 3D Cockpit for Desktop & Mobile) */}
       {showSelector && availableDestinations.length > 0 && (
         <>
           {availableDestinations.map((ev, idx) => {

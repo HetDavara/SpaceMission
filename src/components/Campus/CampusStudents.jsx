@@ -13,14 +13,17 @@ const HAIR_COLORS = ['#171311', '#271e1a', '#111827'];
 export function CampusStudents() {
   const students = useMemo(
     () => [
-      { pos: [-4.5, 0, 12], mode: 'walk', walkAxis: 'z', walkRange: 5.5, walkSpeed: 0.42, gender: 'male', prop: 'none' },
-      { pos: [4.6, 0, 15], mode: 'walk', walkAxis: 'z', walkRange: 5.0, walkSpeed: 0.38, gender: 'female', prop: 'none' },
-      { pos: [-10, 0, 0.8], mode: 'walk', walkAxis: 'x', walkRange: 6.5, walkSpeed: 0.36, gender: 'male', prop: 'none' },
-      { pos: [9, 0, 0.6], mode: 'walk', walkAxis: 'x', walkRange: 6.0, walkSpeed: 0.4, gender: 'female', prop: 'none' },
-      // Conversing near fountain plaza
-      { pos: [5.4, 0, 8.1], mode: 'stand', rotY: -2.2, gender: 'female', prop: 'none' },
-      { pos: [6.2, 0, 8.7], mode: 'stand', rotY: 0.9, gender: 'male', prop: 'none' },
-      { pos: [-5.5, 0, 9.2], mode: 'stand', rotY: 1.4, gender: 'male', prop: 'none' },
+      // Left straight paved walkway (x = -7.8, width 4.2m)
+      { pos: [-8.3, 0, 12], mode: 'walk', walkAxis: 'z', walkRange: 6.0, walkSpeed: 0.4, gender: 'male', prop: 'none' },
+      { pos: [-7.1, 0, 14], mode: 'walk', walkAxis: 'z', walkRange: 5.5, walkSpeed: 0.36, gender: 'female', prop: 'none' },
+      // Right straight paved walkway (x = 9.4, width 3.6m)
+      { pos: [9.4, 0, 11.5], mode: 'walk', walkAxis: 'z', walkRange: 6.0, walkSpeed: 0.38, gender: 'female', prop: 'none' },
+      // Building-front paved driveway (z = 0.6, width 4.2m)
+      { pos: [-11, 0, 0.4], mode: 'walk', walkAxis: 'x', walkRange: 5.5, walkSpeed: 0.35, gender: 'male', prop: 'none' },
+      { pos: [11, 0, 0.8], mode: 'walk', walkAxis: 'x', walkRange: 5.0, walkSpeed: 0.38, gender: 'female', prop: 'none' },
+      // Standing & conversing strictly on the paved paths
+      { pos: [-7.5, 0, 17.5], mode: 'stand', rotY: 0.6, gender: 'male', prop: 'none' },
+      { pos: [9.2, 0, 16.5], mode: 'stand', rotY: -0.8, gender: 'male', prop: 'none' },
     ],
     []
   );
