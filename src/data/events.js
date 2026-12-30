@@ -54,7 +54,7 @@ export const TRAVEL_STATES = {
 
 export const SCENE_CONFIGS = {
   bvm: {
-    robotSpawn: [0, 0, 17.5],
+    robotSpawn: [0, 0, 21.5],
     robotRotY: Math.PI,
     landingPad: [-16.5, 0.55, 22.5],
     shipRotY: 0.42,

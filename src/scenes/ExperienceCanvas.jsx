@@ -91,7 +91,7 @@ function SceneDirector({
       robotRef.current.position.set(...SCENE_CONFIGS.bvm.robotSpawn);
       robotRef.current.rotation.y = SCENE_CONFIGS.bvm.robotRotY;
     }
-    camera.position.set(0, 3.2, 23.0);
+    camera.position.set(0, 3.2, 27.0);
   }, [camera]);
 
   // Helper to check boarding distance after landing
@@ -577,7 +577,7 @@ export function ExperienceCanvas({
       <Canvas
         shadows
         dpr={[1, 1.5]}
-        camera={{ position: [0, 3.2, 23], fov: 52, near: 0.1, far: 250 }}
+        camera={{ position: [0, 3.2, 27], fov: 52, near: 0.1, far: 250 }}
         gl={{
           antialias: true,
           powerPreference: 'high-performance',
